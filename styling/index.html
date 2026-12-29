@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Event quote page sample</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2315120f'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ff8a5c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../base.css">
+<style>
+@font-face{font-family:Anybody;src:url(../fonts/anybody-latin-wdth-normal.woff2);font-weight:100 900;font-stretch:50% 150%}
+@font-face{font-family:Instrument;src:url(../fonts/instrument-sans-latin-wght-normal.woff2);font-weight:400 700}
+:root{--bg:#fff;--ink:#15120f;--field:#fff;--line:#15120f;--r:0px;color-scheme:light}
+body{background:var(--bg);color:var(--ink);font-family:Instrument,system-ui,sans-serif}
+h1,h2{font-family:Anybody,Instrument,sans-serif;font-weight:800;font-stretch:75%}
+h1{font-size:clamp(34px,4.2vw,56px)}
+h2{font-size:clamp(28px,3.2vw,44px)}
+h2:focus{outline:0}
+.hero svg{display:block;width:100%;height:min(58vh,640px);min-height:300px}
+.bar{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,90px);padding-block:clamp(22px,3vw,48px)}
+.bar .intro{display:grid;gap:14px;align-content:start}
+.steps{display:flex;gap:6px;margin-bottom:12px}
+.steps button{flex:1;height:44px;border:0;background:none;padding:0;display:flex;align-items:center}
+.steps button::before{content:"";height:8px;width:100%;background:#d3d0cc}
+.steps button.done::before{background:#8b857d}
+.steps button[aria-current]::before{background:var(--ink)}
+.q{display:grid;gap:16px;align-content:start}
+.q[hidden]{display:none}
+.nav{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap}
+.nav [hidden]{display:none}
+.ghost{min-height:54px;padding:12px 20px;border:2px solid var(--ink);background:none;font-weight:650}
+.msg{font-weight:650;min-height:1.5em;margin-top:14px}
+.looks{background:var(--ink);color:#fff;padding-block:clamp(34px,5vw,70px)}
+.looks .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin-top:26px}
+.looks button{border:0;background:none;color:#fff;padding:0;text-align:left;font-weight:600}
+.looks svg{display:block;width:100%;aspect-ratio:4/3;margin-bottom:10px}
+.looks :focus-visible{outline-color:#fff}
+.looks p{margin-top:12px;max-width:60ch}
+.big{font:800 34px/1 Anybody,sans-serif;font-stretch:75%}
+::placeholder{color:inherit;opacity:.7}
+@media(max-width:800px){.bar{grid-template-columns:minmax(0,1fr)}.hero{position:sticky;top:0;z-index:2}.hero svg{height:34vh;min-height:210px}}
+@media(max-height:500px){.hero{position:static}}
+@media(max-width:600px){.looks .g{grid-template-columns:minmax(0,1fr)}}
+.sample{padding-inline:max(4vw,16px,calc(54vw - 640px))}
+.looks button{display:grid;align-content:start}
+</style>
+</head>
+<body>
+<div class="sample">A sample Rashin made for Artsy Cebu. It is not their official website, and all setups and dates are examples.</div>
+<main>
+<div><div class="hero"><svg id="scene" viewBox="0 0 1600 760" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Your event"></svg></div>
+<section class="wrap bar" id="quote">
+  <div class="intro"><h1>Get a quotation from Artsy Cebu in five answers</h1><p>There are no packages. Tell the team what you have in mind and watch the picture change.</p></div>
+  <form onsubmit="return false">
+    <div class="steps" id="steps"></div>
+    <div class="q"><h2 tabindex="-1">Where is it?</h2><div class="row" id="venue"></div></div>
+    <div class="q" hidden><h2 tabindex="-1">Which day?</h2><div id="cal"></div></div>
+    <div class="q" hidden><h2 tabindex="-1">How many guests?</h2><label for="guests"><output class="big" id="gOut"></output> guests</label><input type="range" id="guests" min="20" max="300" step="10" value="100"></div>
+    <div class="q" hidden><h2 tabindex="-1">What do you like?</h2><fieldset><legend>Setup</legend><div class="row" id="setup"></div></fieldset><fieldset><legend>Colours</legend><div class="row" id="pal"></div></fieldset></div>
+    <div class="q" hidden><h2 tabindex="-1">What is your budget?</h2><div class="row" id="budget"></div><div><label class="lab" for="who">Your name and mobile number</label><input type="text" id="who" maxlength="80" autocomplete="off" placeholder="Ana, 0900 555 0100"></div></div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="nav"><button type="button" class="ghost" id="back">Back</button><button type="button" class="go" id="next">Next</button></div>
+  </form>
+</section></div>
+<section class="looks"><div class="wrap"><h2>Start from a setup you like</h2><p>These three drawings hold the place of their real event photos. Tap one to load it above.</p><div class="g" id="past"></div></div></section>
+</main>
+<footer class="wrap">Artsy Cebu is on <a href="https://www.facebook.com/artsycebu" rel="noopener">Facebook</a>. The scenes are drawn by this page, not photos of their work. With their own photos and dates, this could be the real page.</footer>
+<script src="../base.js"></script>
+<script>{
+const venues=['Beach','Garden','Ballroom','At home'],setups=['Flower arch','Fabric drapes','Round panels'],budgets=['Under ₱30,000','₱30,000 to ₱60,000','₱60,000 to ₱120,000','More than ₱120,000'];
+const pals=[['Mango and coral',['#ff8a5c','#ffc247','#fff1d6','#e2504a']],['Orchid',['#c65bb0','#f0b3dd','#fff','#7a2f86']],['White and green',['#fff','#f4efdc','#dfe9cf','#fffaf0']],['Sea blue',['#3f8fd0','#bfe2f7','#fff','#1f4f96']]];
+const chips=(id,name,list,on)=>$(id).innerHTML=list.map((x,i)=>`<label class="chip"><input type="radio" name="${name}" value="${i}" ${i==on?'checked':''}><span>${Array.isArray(x)?`<i style="background:linear-gradient(90deg,${x[1][0]} 50%,${x[1][1]} 50%)"></i>${x[0]}`:x}</span></label>`).join('');
+chips('#venue','v',venues,0);chips('#setup','s',setups,0);chips('#pal','p',pals,0);chips('#budget','b',budgets,1);
+const bloom=(x,y,r,c,d)=>`<g transform="translate(${x} ${y}) scale(${r/20})"><circle cx="2" cy="4" r="20" fill="#0002"/>${[0,60,120,180,240,300].map(a=>`<circle cx="${(Math.cos(a/57.3)*11).toFixed(1)}" cy="${(Math.sin(a/57.3)*11).toFixed(1)}" r="10" fill="${c}"/>`).join('')}<circle r="9" fill="${d}"/><circle cx="-2" cy="-2" r="4" fill="#fff8"/></g>`;
+const leaf=(x,y,a,s)=>`<path d="M0 0Q22-16 52 0Q22 16 0 0" fill="${s>1?'#2c6b45':'#4c9160'}" transform="translate(${x} ${y}) rotate(${a}) scale(${s})"/>`;
+const palm=(x,y,s,f)=>`<g transform="translate(${x} ${y}) scale(${s*f} ${s})"><path d="M-10 0Q10-160 60-300L74-296Q34-150 16 0Z" fill="#7a5138"/>${[-170,-140,-105,-60,-25,5,30].map((a,i)=>`<path d="M0 0Q80-50 170 20Q90-8 0 14Z" fill="${i%2?'#1f6a4b':'#2c8058'}" transform="translate(66 -298) rotate(${a})"/>`).join('')}</g>`;
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const place=[
+id=>`<defs><linearGradient id="sk${id}" x2="0" y2="1"><stop stop-color="#ffb27a"/><stop offset="1" stop-color="#ffe3b0"/></linearGradient><linearGradient id="se${id}" x2="0" y2="1"><stop stop-color="#2ba3ad"/><stop offset="1" stop-color="#8fdcd0"/></linearGradient></defs><rect width="1600" height="460" fill="url(#sk${id})"/><circle cx="1180" cy="330" r="86" fill="#fff4d2"/><path d="M0 400Q180 320 420 380Q640 425 900 412H0Z" fill="#c98a86"/><rect y="410" width="1600" height="120" fill="url(#se${id})"/><path d="M1060 440H1300M1110 466H1260M1030 490H1330" stroke="#fff4d2" stroke-width="6" stroke-linecap="round"/><path d="M0 520Q400 490 800 520T1600 512V760H0Z" fill="#fff"/><path d="M0 534Q400 504 800 534T1600 526V760H0Z" fill="#f3d7a2"/>${palm(150,640,1.5,1)}${palm(1500,650,1.35,-1)}`,
+()=>`<rect width="1600" height="760" fill="#cfeaf2"/><path d="M0 330Q260 180 560 300T1120 270T1600 310V560H0Z" fill="#8cc49a"/>${[60,250,460,1130,1340,1530].map((x,i)=>`<path d="M${x-9} 380H${x+9}V540H${x-9}Z" fill="#6b4a35"/><circle cx="${x}" cy="${300+i%2*30}" r="120" fill="#3f8a5c"/><circle cx="${x-32}" cy="${270+i%2*30}" r="70" fill="#57a572"/>`).join('')}<path d="M0 500Q800 460 1600 500V760H0Z" fill="#6bb065"/><path d="M690 494H910L1120 760H480Z" fill="#e9dcc2"/>${[0,400,800,1200].map(x=>`<path d="M${x} 60Q${x+200} 190 ${x+400} 60" fill="none" stroke="#5a4634" stroke-width="4"/>${[.15,.35,.5,.65,.85].map(t=>`<circle cx="${x+400*t}" cy="${60+260*t*(1-t)+9}" r="11" fill="#ffe08a"/>`).join('')}`).join('')}`,
+()=>`<rect width="1600" height="760" fill="#5b2230"/>${many(9,i=>`<path d="M${i*200-20} 0H${i*200+150}V520H${i*200-20}Z" fill="#6f2c3c"/><path d="M${i*200+110} 0H${i*200+150}V520H${i*200+110}Z" fill="#4a1a27"/>`)}<rect y="500" width="1600" height="260" fill="#c58d5a"/><path d="M0 500H1600V516H0Z" fill="#8a5a36"/><path d="M660 516H940L1180 760H420Z" fill="#e8c9a2"/>${[250,1350].map(x=>`<path d="M${x} 0V150" stroke="#ffd98a" stroke-width="6"/><path d="M${x-120} 150H${x+120}L${x+70} 230H${x-70}Z" fill="#ffd98a"/><path d="M${x} 150H${x+120}L${x+70} 230H${x}Z" fill="#e0ac52"/>${[-90,-45,0,45,90].map(k=>`<circle cx="${x+k}" cy="${244-Math.abs(k)*.3}" r="12" fill="#fff6d8"/>`).join('')}`).join('')}`,
+()=>`<rect width="1600" height="760" fill="#e8b89a"/><rect y="540" width="1600" height="220" fill="#a8623f"/>${many(12,i=>`<path d="M${i*150-60} 760L${i*110+190} 540" stroke="#8c4d2f" stroke-width="4"/>`)}${[110,1230].map(x=>`<rect x="${x}" y="110" width="260" height="330" fill="#fff"/><rect x="${x+16}" y="126" width="228" height="298" fill="#a9dbe8"/><path d="M${x+16} 330Q${x+110} 260 ${x+244} 340V424H${x+16}Z" fill="#6bb065"/><path d="M${x+130} 126V424M${x+16} 270H${x+244}" stroke="#fff" stroke-width="12"/>`).join('')}<rect y="530" width="1600" height="16" fill="#fff"/>`];
+function scene({v,g,s,p,b},id,k0=1){
+  const c=pals[p][1],r=rnd(31+s*7),full=[.55,.8,1.1,1.5][b];let o=place[v](id)+`<g transform="translate(${800*(1-k0)} ${640*(1-k0)}) scale(${k0})">`;
+  const fl=(x,y,k)=>{let q='';for(let i=0;i<k;i++)q+=leaf(x+r()*70-35,y+r()*60-30,r()*360,.8+r()*.7);for(let i=0;i<k;i++)q+=bloom(x+r()*80-40,y+r()*70-35,(15+r()*17)*(.85+full*.2),c[i%4],c[(i+1)%4]);return q};
+  o+='<ellipse cx="800" cy="600" rx="370" ry="34" fill="#0003"/>';
+  if(s==0){o+='<path d="M560 600V330A240 240 0 0 1 1040 330V600" fill="none" stroke="#7d573d" stroke-width="16"/>';
+    for(let i=0;i<=22;i++){const t=i/22;if(t>.18+full*.3&&t<1-full*.27)continue;let x=560,y=600-t*1080;if(t>.75){x=1040;y=330+(t-.75)*1080}else if(t>=.25){const a=Math.PI*(1-(t-.25)*2);x=800+Math.cos(a)*240;y=330-Math.sin(a)*240}o+=fl(x,y,Math.round(3+full*2))}}
+  if(s==1){o+=`<path d="M500 600V110H1100V600" fill="none" stroke="#7d573d" stroke-width="14"/><path d="M500 116Q650 260 800 130Q950 260 1100 116V104H500Z" fill="${c[1]}"/><path d="M500 110Q560 330 512 606H610Q640 350 660 110Z" fill="${c[0]}"/><path d="M560 110Q610 350 562 606H610Q640 350 660 110Z" fill="#0002"/><path d="M1100 110Q1040 330 1088 606H990Q960 350 940 110Z" fill="${c[0]}"/><path d="M1040 110Q990 350 1038 606H990Q960 350 940 110Z" fill="#0002"/>`;
+    for(const[x,y]of[[520,120],[1080,120],[800,130]].slice(0,b<1?2:3))o+=fl(x,y,Math.round(5+full*5));for(const x of[540,1060])o+=fl(x,585,Math.round(3+full*6))}
+  if(s==2){o+=`<circle cx="620" cy="420" r="180" fill="${c[1]}"/><circle cx="985" cy="440" r="160" fill="${c[2]}"/><circle cx="800" cy="330" r="236" fill="${c[0]}"/><path d="M800 94A236 236 0 0 1 800 566A300 300 0 0 0 800 94" fill="#0002"/><circle cx="800" cy="330" r="206" fill="none" stroke="${p==2?'#c9b98a':'#fff9'}" stroke-width="5"/>`;
+    o+=fl(960,170,Math.round(5+full*6))+fl(600,560,Math.round(6+full*7))+fl(700,590,Math.round(3+full*5))+fl(1010,580,Math.round(3+full*6))}
+  // Chairs on both sides of the aisle; the number follows the guest slider.
+  const rows=g<60?1:g<140?2:3,per=Math.min(5,2+Math.round(g/75));
+  for(let w=0;w<rows;w++){const y=590+w*46,k=.75+w*.18;for(let i=0;i<per;i++)for(const m of[-1,1])o+=`<g transform="translate(${800+m*(270+w*34+i*92*k)} ${y}) scale(${k})"><path d="M-26 52L-22 98M26 52L22 98" stroke="#d8d2c8" stroke-width="6"/><rect x="-28" y="-22" width="56" height="58" rx="10" fill="#fff"/><path d="M4-22H18A10 10 0 0 1 28-12V26A10 10 0 0 1 18 36H4Z" fill="#dcd6cc"/><rect x="-31" y="38" width="62" height="17" rx="6" fill="${p==2?'#9dbb86':c[0]}"/></g>`}
+  return o+'</g>';
+}
+let step=0;const qs=$$('.q'),now=()=>({v:+val('v'),g:+$('#guests').value,s:+val('s'),p:+val('p'),b:+val('b')});
+$('#steps').innerHTML=['Venue','Date','Guests','Style','Budget'].map((n,i)=>`<button type="button" data-i="${i}" aria-label="Question ${i+1}: ${n}"></button>`).join('');
+function draw(){const s=now(),v=$('#scene'),seen=Math.min(760,1600*v.clientHeight/v.clientWidth);v.innerHTML=scene(s,'m',Math.min(1,(seen-140)/580));v.setAttribute('aria-label',`${setups[s.s]} in ${pals[s.p][0].toLowerCase()}, ${venues[s.v].toLowerCase()}, ${s.g} guests`);$('#gOut').value=s.g}
+function show(i,focus=true){step=i;qs.forEach((q,k)=>q.hidden=k!=i);$$('#steps button').forEach((b,k)=>{b.classList.toggle('done',k<i);k==i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});$('#back').hidden=!i;$('#next').textContent=i==4?'Ask for my quotation':'Next';$('#msg').textContent='';if(focus)qs[i].querySelector('h2').focus({preventScroll:true})}
+const cal=calendar($('#cal'),{lead:14,change:d=>$('#msg').textContent=d?nice(d)+' is open.':''});
+$('form').addEventListener('input',e=>{if(e.target.id!='who')draw()});
+$('#steps').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
+$('#back').onclick=()=>show(Math.max(0,step-1));
+$('#next').onclick=()=>{if(step&&!cal.date&&(step==1||step==4)){show(1);$('#msg').textContent='Please pick an open day first.';return}
+  if(step<4)return show(step+1);
+  const who=$('#who').value.trim();if(!who){$('#msg').textContent='Please add your name and number.';$('#who').focus();return}
+  const s=now();$('#msg').textContent='';inbox('Artsy Cebu',[['From',who],['Venue',venues[s.v]],['Date',nice(cal.date)],['Guests',s.g],['Setup',setups[s.s]],['Colours',pals[s.p][0]],['Budget',budgets[s.b]]])};
+const past=[[{v:1,g:140,s:0,p:2,b:3},'Garden arch, white and green'],[{v:2,g:200,s:1,p:1,b:2},'Ballroom drapes in orchid'],[{v:3,g:40,s:2,p:3,b:2},'Home party panels in sea blue']];
+$('#past').innerHTML=past.map((x,i)=>`<button type="button" data-i="${i}"><svg viewBox="320 40 960 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${scene(x[0],'p'+i)}</svg>${x[1]}</button>`).join('');
+$('#past').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=past[+b.dataset.i][0];for(const k of'vspb')$(`[name=${k}][value="${s[k]}"]`).checked=true;$('#guests').value=s.g;draw();show(cal.date?4:1,false);scrollTo({top:0})};
+addEventListener('resize',draw);draw();show(0,false);
+}</script>
+</body>
+</html>

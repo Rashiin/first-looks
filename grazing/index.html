@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Grazing table price sample</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f4a2f'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ff6a4d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../base.css">
+<style>
+@font-face{font-family:Rakkas;src:url(../fonts/rakkas-latin-400-normal.woff2)}
+@font-face{font-family:Hanken;src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2);font-weight:100 900}
+:root{--bg:#0f4a2f;--ink:#fff6df;--field:#17603e;--line:#4f9a72;--r:6px;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:Hanken,system-ui,sans-serif}
+.sample{background:#0a3421;color:var(--ink)}
+h1,h2{font-family:Rakkas,Georgia,serif;font-weight:400}
+h1{font-size:clamp(38px,5vw,66px)}
+h2{font-size:clamp(30px,3.6vw,46px)}
+.head{display:flex;flex-wrap:wrap;gap:14px 60px;align-items:end;justify-content:space-between;padding-block:clamp(22px,3vw,40px) 18px}
+.head h1{max-width:16ch}.head p{max-width:38ch}
+.board{background:#0a3421;position:sticky;top:0;z-index:2}
+.board svg{display:block;width:100%;height:clamp(200px,40vh,430px)}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(22px,3.5vw,56px);padding-block:clamp(24px,3vw,40px)}
+.n{display:flex;justify-content:space-between;align-items:baseline}
+.n output{font:400 34px/1 Rakkas,serif}
+#del{margin-top:10px}
+.sum{background:#ff6a4d;color:#2a0d05;padding-block:clamp(22px,3vw,36px)}
+.sum .wrap{display:flex;flex-wrap:wrap;gap:18px 50px;align-items:center;justify-content:space-between}
+.sum strong{font:400 clamp(44px,6vw,76px)/1 Rakkas,serif;display:block}
+.sum .go{text-decoration:none;background:#2a0d05;color:#fff6df}
+.day{padding-block:clamp(34px,5vw,70px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px)}
+.day>div:first-child{display:grid;gap:18px;align-content:start}
+.msg{min-height:1.5em;font-weight:650}
+::placeholder{color:inherit;opacity:.7}
+option{background:#17603e}
+@media(max-width:860px){.pick,.day{grid-template-columns:minmax(0,1fr)}.board svg{height:auto;aspect-ratio:1.6}}
+@media(max-height:500px){.board{position:static}}
+.sample{padding-inline:max(4vw,16px,calc(54vw - 640px))}
+/* phones: heading, calendar, then name and send button */
+@media(max-width:860px){.day{gap:16px}.day>div:first-child{display:contents}.day>div:last-child{order:1}.day>div:first-child>p~*{order:2}}
+</style>
+</head>
+<body>
+<div class="sample">A sample Rashin made for Angelo's Tagaytay Grazing Table. It is not their official website, and all prices and dates are examples.</div>
+<main>
+<header class="wrap head"><h1>Watch your table grow with the guest list</h1><p>Set the number of guests and the town. You see a starting price for Angelo's Tagaytay Grazing Table right away, delivery included.</p></header>
+<div><div class="board"><svg id="table" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Your grazing table from above"></svg></div>
+<form class="wrap pick" onsubmit="return false">
+  <div><label class="lab n" for="guests"><span>Guests</span><output id="gOut"></output></label><input type="range" id="guests" min="20" max="300" step="10" value="120"><p id="len"></p></div>
+  <fieldset><legend>What goes on it</legend><div class="row" id="food"></div></fieldset>
+  <div><label class="lab" for="town">Where is the event?</label><select id="town"></select><p id="del"></p></div>
+</form></div>
+<section class="sum"><div class="wrap"><div>Starts at about<strong id="price" aria-live="polite"></strong><span id="per"></span></div><a class="go" href="#date" style="display:grid;place-items:center">Ask for my date</a></div></section>
+<section class="wrap day" id="date">
+  <div><h2>Which day do you need it?</h2><p>Crossed-out days are already booked.</p><div><label class="lab" for="who">Your name and mobile number</label><input type="text" id="who" maxlength="80" autocomplete="off" placeholder="Ana, 0900 555 0100"></div><p class="msg" id="msg" aria-live="polite"></p><div><button class="go" type="button" id="send">Send my request</button></div></div>
+  <div><div id="cal"></div><label class="owner"><input type="checkbox" id="own"> Try it as the owner: tap a day to mark it booked or free</label></div>
+</section>
+</main>
+<footer class="wrap">Angelo's Tagaytay Grazing Table is on <a href="https://www.facebook.com/grazingtableph/" rel="noopener">Facebook</a>. The table is drawn by this page, not a photo of their work. With their own photos, prices and dates, this could be the real page.</footer>
+<script src="../base.js"></script>
+<script>{
+const foods=['Cold cuts','Cheese','Fruit','Bread and crackers','Sweets'];
+const towns=[['Tagaytay',500],['Alfonso',500],['Silang',800],['Dasmariñas',1000],['Kawit',1500],['Metro Manila',2500]];
+$('#food').innerHTML=foods.map((f,i)=>`<label class="chip"><input type="checkbox" name="f" value="${f}" ${i<4?'checked':''}><span>${f}</span></label>`).join('');
+$('#town').innerHTML=towns.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('');
+// Each drawing is centred on 0,0 and about 90 units wide, lit from the top left.
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const sh='<ellipse cx="6" cy="9" rx="47" ry="44" fill="#2b1207" opacity=".35"/>';
+const ring=(n,r,a,b)=>many(n,i=>`<circle cx="${Math.cos(i/n*6.283)*r}" cy="${Math.sin(i/n*6.283)*r}" r="${r*.62}" fill="${i%2?a:b}"/>`);
+const art=[
+[`<circle r="44" fill="#8e1f2b"/>`+ring(9,30,'#c8434d','#d9636a')+ring(7,19,'#e58a8b','#c8434d')+ring(4,8,'#f0aaa6','#d9636a'),
+ many(6,i=>`<g transform="translate(${-30+i*12} ${i%2*10-5})"><circle r="26" fill="#7d1a26"/><circle r="23" fill="#b93643"/><circle cx="-7" cy="-6" r="3.5" fill="#f3c9c0"/><circle cx="8" cy="4" r="3" fill="#f3c9c0"/><circle cx="-3" cy="10" r="2.6" fill="#f3c9c0"/></g>`)],
+[`<circle r="44" fill="#e9b949"/><circle r="38" fill="#fff0bd"/><path d="M0 0L36-14A38 38 0 0 1 30 24Z" fill="#c98f2a"/><path d="M0 0L30 24L27 30L-2 7Z" fill="#8f6015"/>`,
+ many(9,i=>`<g transform="translate(${i%3*28-28} ${(i/3|0)*26-26}) rotate(${i*31%40-20})"><rect x="-13" y="-12" width="26" height="24" rx="3" fill="#ffc93f"/><path d="M-13 6H13V12H-13Z" fill="#dc9a1b"/><circle cx="-3" cy="-3" r="3" fill="#e5a925"/></g>`)],
+[many(19,i=>{const x=Math.cos(i*2.4)*9.2*Math.sqrt(i),y=Math.sin(i*2.4)*9.2*Math.sqrt(i);return`<circle cx="${x}" cy="${y}" r="12" fill="#4f1f5c"/><circle cx="${x-3}" cy="${y-4}" r="4" fill="#a673b4"/>`}),
+ many(6,i=>`<g transform="rotate(${i*60}) translate(0 -25)"><path d="M-14 14Q0-34 14 14Q0 24-14 14" fill="#ff9a1f"/><path d="M-7 8Q0-20 7 8" fill="#ffc861"/></g>`)+'<circle r="9" fill="#e2304a"/>',
+ many(7,i=>`<g transform="translate(${i?Math.cos(i*1.047)*29:0} ${i?Math.sin(i*1.047)*29:0}) rotate(${i*50})"><path d="M-13-8Q0-17 13-8Q12 10 0 18Q-12 10-13-8" fill="#e2304a"/><path d="M-9-10L0-17L9-10L0-5Z" fill="#6cbf5b"/></g>`)],
+[many(7,i=>`<g transform="translate(${-33+i*11} ${i%2*6}) rotate(12)"><ellipse rx="13" ry="32" fill="#a5632a"/><ellipse cx="-2" rx="10" ry="28" fill="#f3d49a"/></g>`),
+ many(8,i=>`<g transform="translate(${Math.cos(i*.785)*27} ${Math.sin(i*.785)*27}) rotate(${i*45})"><rect x="-14" y="-14" width="28" height="28" rx="4" fill="#d99a4e"/><rect x="-12" y="-12" width="23" height="23" rx="3" fill="#f0c17c"/><circle cx="-5" cy="-5" r="1.8" fill="#a5632a"/><circle cx="5" cy="5" r="1.8" fill="#a5632a"/></g>`)],
+[many(9,i=>`<g transform="translate(${i%3*29-29} ${(i/3|0)*28-28})"><circle r="14" fill="#4a2114"/><circle cx="-2" cy="-2" r="11" fill="${['#6d3420','#f4a6bd','#fff2d8'][i%3]}"/><path d="M-6-3Q0-9 6-3" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/></g>`)]];
+const defs=art.map((a,k)=>a.map((g,i)=>`<g id="s${k}_${i}">${sh+g}</g>`).join('')).join('')+`<g id="leaf"><path d="M-95 0Q-40-42 95 0Q-40 42-95 0" fill="#2f8a4f"/><path d="M-95 0Q-40 42 95 0Z" fill="#1f6d3b"/><path d="M-95 0H95" stroke="#8fd08f" stroke-width="3"/></g>`;
+function draw(){
+  const g=+$('#guests').value,f=$$('[name=f]:checked').map(x=>foods.indexOf(x.value)),t=towns[+$('#town').value],phone=innerWidth<861;
+  // More guests, longer table. On phones long tables turn into two or three rows so the food stays readable.
+  const lanes=phone?(g<=100?1:g<=200?2:3):(g<=180?1:2),th=300,gap=56,tw=(g*11+200)/lanes,vw=Math.max(phone?900:1500,tw+110);
+  const hh=lanes*th+(lanes-1)*gap,vh=hh+90,r=rnd(77);let o=`<defs>${defs}</defs>`;
+  for(let l=0;l<lanes;l++){
+    const x0=(vw-tw)/2,y0=40+l*(th+gap);
+    o+=`<rect x="${x0+14}" y="${y0+20}" width="${tw}" height="${th}" rx="16" fill="#041c11" opacity=".6"/><rect x="${x0}" y="${y0}" width="${tw}" height="${th}" rx="14" fill="#8f4f28"/>`;
+    for(let i=0;i<5;i++)o+=`<rect x="${x0+4}" y="${y0+4+i*(th-8)/5}" width="${tw-8}" height="${(th-8)/5-3}" rx="6" fill="${i%2?'#b36b3b':'#ab6536'}"/>`;
+    for(let i=0;i<(tw-150)/120;i++)o+=`<use href="#leaf" transform="translate(${x0+105+i*120} ${y0+(i%2?56:th-56)}) rotate(${r()*36-18})"/>`;
+    if(!f.length)continue;
+    const cols=Math.floor((tw-60)/80),sx=(tw-60)/cols;
+    for(let c=0;c<cols;c++)for(let q=0;q<3;q++){const k=f[(c+q*2+l)%f.length],n=art[k].length;o+=`<use href="#s${k}_${(c+q)%n}" transform="translate(${x0+30+sx*(c+.5)+r()*8-4} ${y0+58+q*92+r()*10-5}) rotate(${r()*360}) scale(${.92+r()*.16})"/>`}
+  }
+  const v=$('#table');v.setAttribute('viewBox',`0 0 ${vw} ${vh}`);v.innerHTML=o;
+  v.setAttribute('aria-label',`Grazing table for ${g} guests with ${f.map(i=>foods[i].toLowerCase()).join(', ')||'nothing chosen yet'}`);
+  const p=f.length?2500+g*(40+f.length*28)+t[1]:0,ft=Math.max(4,Math.round(g/12));
+  $('#gOut').value=g;$('#len').textContent=`About ${ft} feet of table.`;$('#del').textContent=`Delivery and set-up to ${t[0]}: ${peso(t[1])}`;
+  $('#price').textContent=p?peso(p):'Pick some food';$('#per').textContent=p?`About ₱${Math.round(p/g)} per guest, with delivery to ${t[0]}`:'';
+  return{g,f,t,p};
+}
+$('.pick').addEventListener('input',draw);addEventListener('resize',draw);draw();
+const cal=calendar($('#cal'),{lead:5,change:d=>$('#msg').textContent=d?nice(d)+' is free.':''});
+$('#own').onchange=e=>cal.owner(e.target.checked);
+$('#send').onclick=()=>{const who=$('#who').value.trim(),s=draw(),m=!s.f.length?'Please choose some food for the table.':!cal.date?'Please pick a free day first.':!who?'Please add your name and number.':'';if(m){$('#msg').textContent=m;return}
+  inbox("Angelo's Tagaytay",[['From',who],['Date',nice(cal.date)],['Guests',s.g],['Town',s.t[0]],['On the table',s.f.map(i=>foods[i]).join(', ')],['Price shown','From about '+peso(s.p)+' (example)']])};
+}</script>
+</body>
+</html>

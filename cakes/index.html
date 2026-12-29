@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cake order page sample</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%238b4fb0'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ffc62e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../base.css">
+<style>
+@font-face{font-family:Bagel;src:url(../fonts/bagel-fat-one-latin-400-normal.woff2)}
+@font-face{font-family:Rubik;src:url(../fonts/rubik-latin-wght-normal.woff2);font-weight:300 900}
+:root{--bg:#ffc62e;--ink:#43195c;--field:#ffd866;--line:#c98e00;--r:14px;color-scheme:light}
+body{background:var(--bg);color:var(--ink);font-family:Rubik,system-ui,sans-serif}
+h1,h2{font-family:Bagel,Rubik,sans-serif;font-weight:400}
+h1{font-size:clamp(36px,4.6vw,58px)}
+h2{font-size:clamp(28px,3.2vw,40px)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.stage{background:#8b4fb0;overflow:clip}
+.stage svg{width:100%;height:min(100vh,860px);display:block;position:sticky;top:0;overflow:visible}
+.ask{padding:clamp(24px,3.4vw,52px) max(4vw,16px);display:grid;gap:24px;align-content:center}
+.ask>div>p{margin-top:12px;max-width:46ch}
+.n{display:flex;justify-content:space-between;align-items:baseline}
+.n output{font:400 30px/1 Bagel,sans-serif}
+.price{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;justify-content:space-between}
+.price strong{font:400 clamp(34px,4vw,48px)/1 Bagel,sans-serif;display:block}
+.price a{text-decoration:none}
+.day{background:#43195c;color:#fff;padding-block:clamp(36px,5vw,72px);--field:#5e2c7b;--line:#a678c4}
+.day .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px)}
+.day .days button[aria-pressed=true],.day .go{background:#ffc62e;color:#43195c}
+.day :focus-visible{outline-color:#ffc62e}
+.day .owner input{accent-color:#ffc62e}
+.day .txt{display:grid;gap:18px;align-content:start}
+.msg{min-height:1.5em;font-weight:600}
+::placeholder{color:inherit;opacity:.7}
+@media(max-width:800px){.top,.day .wrap{grid-template-columns:minmax(0,1fr)}.stage{position:sticky;top:0;z-index:2}.stage svg{position:static;height:38vh;min-height:220px}}
+@media(max-height:500px){.stage{position:static}}
+/* phones: heading, calendar, then name and send button */
+@media(max-width:800px){.day .wrap{gap:16px}.day .txt{display:contents}.day .txt+div{order:1}.txt>p~*{order:2}}
+</style>
+</head>
+<body>
+<div class="sample">A sample Rashin made for Cake Indulge. It is not their official website, and all prices and dates are examples.</div>
+<main>
+<section class="top">
+  <div class="stage"><svg id="cake" viewBox="0 0 600 700" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Your cake"></svg></div>
+  <form class="ask" onsubmit="return false">
+    <div><h1>Design your cake with Cake Indulge</h1><p>Move the slider, pick a look, and see a starting price before you message anyone.</p></div>
+    <div><label class="lab n" for="guests"><span>How many guests?</span><output id="gOut"></output></label><input type="range" id="guests" min="10" max="200" step="5" value="80"><p id="tOut"></p></div>
+    <fieldset><legend>Colour</legend><div class="row" id="colour"></div></fieldset>
+    <fieldset><legend>On the cake</legend><div class="row" id="deco"></div></fieldset>
+    <div><label class="lab" for="name">Name for the topper</label><input type="text" id="name" maxlength="12" value="Mia" autocomplete="off"></div>
+    <div class="price"><div>Starts at about<strong id="price" aria-live="polite"></strong></div><a class="go" href="#date">Pick a date</a></div>
+  </form>
+</section>
+<section class="day" id="date"><div class="wrap">
+  <div class="txt"><h2>When is the party?</h2><p>Crossed-out days are already full, so nobody has to ask.</p>
+    <div><label class="lab" for="who">Your name and mobile number</label><input type="text" id="who" maxlength="80" autocomplete="off" placeholder="Ana, 0900 555 0100"></div>
+    <p class="msg" id="msg" aria-live="polite"></p><div><button class="go" id="send" type="button">Send my order request</button></div></div>
+  <div><div id="cal"></div><label class="owner"><input type="checkbox" id="own"> Try it as the baker: tap a day to mark it full or free</label></div>
+</div></section>
+</main>
+<footer class="wrap">Cake Indulge is on <a href="https://www.facebook.com/CakeIndulge" rel="noopener">Facebook</a>. The cake is drawn by this page, not a photo of their work. With their own photos, prices and dates, this could be the real page.</footer>
+<script src="../base.js"></script>
+<script>{
+const colours=[['Ube','#b58ad6','#8a57b3'],['Buttercream','#fff3d6','#e5cf9f'],['Pandan','#a9d98a','#74ad55'],['Strawberry','#ff9fb0','#dd6a80'],['Chocolate','#7a4632','#512a1c']];
+const decos=['Flowers','Fruit','Ribbon','Pearls'];
+$('#colour').innerHTML=colours.map((c,i)=>`<label class="chip"><input type="radio" name="c" value="${i}" ${i==1?'checked':''}><span><i style="background:${c[1]}"></i>${c[0]}</span></label>`).join('');
+$('#deco').innerHTML=decos.map((d,i)=>`<label class="chip"><input type="checkbox" name="d" value="${d}" ${i==0||i==2?'checked':''}><span>${d}</span></label>`).join('');
+const state=()=>{const g=+$('#guests').value;return{g,t:g<=25?1:g<=60?2:g<=120?3:4,c:colours[+val('c')],d:$$('[name=d]:checked').map(x=>x.value)}};
+const flower=(x,y,s,a,b)=>`<g transform="translate(${x} ${y}) scale(${s})">${[0,72,144,216,288].map(r=>`<ellipse cy="-13" rx="11" ry="14" fill="${a}" transform="rotate(${r})"/>`).join('')}${[36,108,180,252,324].map(r=>`<ellipse cy="-7" rx="7" ry="9" fill="${b}" transform="rotate(${r})"/>`).join('')}<circle r="5" fill="#ffc62e"/></g>`;
+const leaf=(x,y,r)=>`<path d="M0 0Q16-18 40-6Q22 12 0 0" fill="#3f8f5b" transform="translate(${x} ${y}) rotate(${r})"/>`;
+const berry=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-15-8Q0-20 15-8Q15 12 0 20Q-15 12-15-8" fill="#e2304a"/><path d="M4-14Q15-10 14-2Q12 12 0 20Q8 4 4-14" fill="#b81c38"/><path d="M-12-11L0-19L12-11L4-9L0-3L-4-9Z" fill="#3f8f5b"/></g>`;
+const mango=(x,y,r)=>`<path d="M-24 6Q0-26 24 6Q0 16-24 6" fill="#ff9d1c" transform="translate(${x} ${y}) rotate(${r})"/><path d="M-14 2Q0-15 14 2" fill="none" stroke="#ffd27a" stroke-width="4" transform="translate(${x} ${y}) rotate(${r})"/>`;
+function draw(){
+  const s=state(),[,a,b]=s.c,cx=300,H=[190,155,125,108][s.t-1],W=[330,350,370,390][s.t-1],base=600,step=s.t==1?0:(W-130)/(s.t-1);
+  const has=x=>s.d.includes(x);let o='';
+  o+=`<circle cx="300" cy="330" r="270" fill="#9b61c0"/><rect x="-2000" y="640" width="4600" height="2000" fill="#5e2c7b"/><ellipse cx="320" cy="660" rx="240" ry="18" fill="#43195c" opacity=".5"/>`;
+  o+=`<path d="M262 620H338L352 662H248Z" fill="#e9dff2"/><path d="M310 620H338L352 662H318Z" fill="#c7b3d8"/><path d="M68 608A232 26 0 0 0 532 608V616A232 26 0 0 1 68 616Z" fill="#c7b3d8"/><ellipse cx="300" cy="608" rx="232" ry="26" fill="#fff"/>`;
+  let top=base;
+  for(let i=0;i<s.t;i++){
+    const w=(W-step*i)/2,y0=base-i*H,y1=y0-H,e=w*.105;top=y1;
+    o+=`<clipPath id="k${i}"><path d="M${cx-w} ${y1}V${y0}A${w} ${e} 0 0 0 ${cx+w} ${y0}V${y1}Z"/></clipPath><g clip-path="url(#k${i})"><rect x="${cx-w}" y="${y1}" width="${2*w}" height="${H+e*2}" fill="${a}"/><path d="M${cx+w*.42} ${y1}H${cx+w}V${y0+e*2}H${cx+w*.3}Z" fill="${b}"/>`;
+    if(has('Ribbon'))o+=`<path d="M${cx-w} ${y0-30}A${w} ${e} 0 0 0 ${cx+w} ${y0-30}V${y0-6}A${w} ${e} 0 0 1 ${cx-w} ${y0-6}Z" fill="#43195c"/>`;
+    o+=`</g><ellipse cx="${cx}" cy="${y1}" rx="${w}" ry="${e}" fill="${a}"/><ellipse cx="${cx}" cy="${y1}" rx="${w}" ry="${e}" fill="#fff" opacity=".28"/>`;
+    const n=Math.round(w/14),u=t=>cx-w*Math.cos(Math.PI*t),v=t=>y1+e*Math.sin(Math.PI*t);let p=`M${cx-w} ${y1}`;
+    for(let k=0;k<n;k++){const q=k/n,r=(k+1)/n,dr=(16+((k*37+i*13)%5)*6)*1.4;p+=`L${u(q)} ${v(q)}C${u(q)} ${v(q)+dr} ${u(r)} ${v(r)+dr} ${u(r)} ${v(r)}`}
+    o+=`<path d="${p}A${w} ${e} 0 0 1 ${cx-w} ${y1}" fill="#fff" opacity=".6"/>`;
+    if(has('Pearls')){const m=Math.round(n*1.6);for(let k=0;k<=m;k++){const x=u(k/m),y=y0+e*Math.sin(Math.PI*k/m)-3;o+=`<circle cx="${x}" cy="${y}" r="6" fill="#fffaf0"/><circle cx="${x+1.5}" cy="${y+2}" r="3" fill="#d9c9b4"/>`}}
+    if(has('Ribbon')&&i==0)o+=`<g transform="translate(${cx+w*.2} ${y0-18+e*.9})"><path d="M0 0Q-46-34-50 0Q-46 28 0 0M0 0Q46-34 50 0Q46 28 0 0" fill="#8b4fb0"/><path d="M-4 0L-26 50L-10 46L2 4L18 48L32 42L8 0Z" fill="#43195c"/><circle r="10" fill="#b58ad6"/></g>`;
+  }
+  const tw=(W-step*(s.t-1))/2;
+  // Decorations sit on each ledge and swap sides on the way up.
+  for(let i=0;i<Math.max(1,s.t-1);i++){
+    const w=(W-step*i)/2,y=base-(i+1)*H,m=i%2?1:-1,x=cx+m*(w-30);if(s.t==1)break;
+    if(has('Flowers'))o+=leaf(x,y,m<0?200:-20)+leaf(x,y+14,m<0?120:50)+flower(x,y+4,1.5,'#ff7f9a','#ffc0cc')+flower(x-m*42,y+16,1.05,'#fff','#f3d3ff')+flower(x+m*8,y+40,.95,'#ffe08a','#fff');
+    if(has('Fruit'))o+=mango(cx-m*(w-46),y+10,m*14)+berry(cx-m*(w-18),y+14,1.2)+berry(cx-m*(w-76),y+22,1);
+  }
+  if(has('Fruit'))o+=mango(cx+tw*.45,top-6,-18)+berry(cx+tw*.75,top-2,1.05)+berry(cx+tw*.18,top+4,.95);
+  if(has('Flowers'))o+=leaf(cx-tw*.6,top,190)+flower(cx-tw*.5,top-6,1.35,'#ff7f9a','#ffc0cc')+flower(cx-tw*.05,top+2,.9,'#fff','#f3d3ff');
+  const nm=$('#name').value.trim();
+  if(nm)o+=`<path d="M${cx-30} ${top-2}V${top-44}M${cx+30} ${top-2}V${top-44}" stroke="#ffc62e" stroke-width="4"/><text x="${cx}" y="${top-42}" text-anchor="middle" font-family="Bagel,sans-serif" font-size="${nm.length>7?Math.round(420/nm.length):58}" fill="#ffc62e" stroke="#43195c" stroke-width="7" paint-order="stroke"></text>`;
+  const v=$('#cake');v.innerHTML=o;if(nm)v.querySelector('text').textContent=nm;
+  s.price=1200+s.g*85+(s.t-1)*900+s.d.length*350;
+  $('#gOut').value=s.g;$('#tOut').textContent=s.t==1?'One tier is enough.':`That is a ${s.t}-tier cake.`;$('#price').textContent=peso(s.price);
+  v.setAttribute('aria-label',`${s.t}-tier ${s.c[0]} cake with ${s.d.join(', ').toLowerCase()||'no decoration'}`);return s;
+}
+$('.ask').addEventListener('input',draw);draw();
+const cal=calendar($('#cal'),{lead:7,change:d=>$('#msg').textContent=d?nice(d)+' is free.':''});
+$('#own').onchange=e=>cal.owner(e.target.checked);
+$('#send').onclick=()=>{const who=$('#who').value.trim(),m=!cal.date?'Please pick a free day first.':!who?'Please add your name and number.':'';if(m){$('#msg').textContent=m;return}
+  const s=draw();inbox('Cake Indulge',[['From',who],['Date',nice(cal.date)],['Guests',s.g],['Cake',`${s.t} tier${s.t>1?'s':''}, ${s.c[0]}`],['On the cake',s.d.join(', ')||'Nothing extra'],['Topper',$('#name').value.trim()||'None'],['Price shown','From about '+peso(s.price)+' (example)']])};
+}</script>
+</body>
+</html>
